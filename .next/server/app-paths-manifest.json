@@ -1,7 +1,7 @@
 {
   "/not-found": "app/not-found.js",
-  "/members/page": "app/members/page.js",
   "/page": "app/page.js",
+  "/members/page": "app/members/page.js",
   "/tree/page": "app/tree/page.js",
   "/dashboard/page": "app/dashboard/page.js"
 }

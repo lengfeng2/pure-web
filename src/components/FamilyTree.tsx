@@ -31,22 +31,34 @@ const NODE_HEIGHT = 80;
 const NODE_PADDING_X = 60;
 const NODE_PADDING_Y = 80;
 
-const getGenerationColor = (generation: number, totalGenerations: number) => {
-  const opacity = 0.3 + (generation / Math.max(totalGenerations, 1)) * 0.5;
-  const colors = [
-    { bg: "rgba(15, 23, 42, OPACITY)", border: "rgb(15, 23, 42)" },
-    { bg: "rgba(30, 41, 59, OPACITY)", border: "rgb(30, 41, 59)" },
-    { bg: "rgba(51, 65, 85, OPACITY)", border: "rgb(51, 65, 85)" },
-    { bg: "rgba(71, 85, 105, OPACITY)", border: "rgb(71, 85, 105)" },
-    { bg: "rgba(100, 116, 139, OPACITY)", border: "rgb(100, 116, 139)" },
+const getGenerationColor = (generation: number, totalGenerations: number, isSelected: boolean = false) => {
+  const inkGradients = [
+    { bgDark: "#0a0a0a", bgMedium: "#1a1a1a", bgLight: "#2d2d2d", border: "#000000" },
+    { bgDark: "#1a1a2e", bgMedium: "#252545", bgLight: "#333366", border: "#1a1a2e" },
+    { bgDark: "#16213e", bgMedium: "#1f355c", bgLight: "#29477a", border: "#16213e" },
+    { bgDark: "#0f3460", bgMedium: "#17478a", bgLight: "#1f5ab3", border: "#0f3460" },
+    { bgDark: "#1a3a5c", bgMedium: "#254d7a", bgLight: "#306098", border: "#1a3a5c" },
   ];
   
-  const colorIndex = Math.min(generation - 1, colors.length - 1);
-  const color = colors[colorIndex] || colors[0];
+  const index = Math.min(generation - 1, inkGradients.length - 1);
+  const colorSet = inkGradients[index] || inkGradients[0];
+  
+  if (isSelected) {
+    return {
+      bg: colorSet.bgDark,
+      bgHover: colorSet.bgDark,
+      border: "#f59e0b",
+      opacity: 1,
+    };
+  }
+  
+  const opacity = 0.4 + (generation / Math.max(totalGenerations, 1)) * 0.4;
   
   return {
-    bg: color.bg.replace("OPACITY", opacity.toString()),
-    border: color.border,
+    bg: colorSet.bgMedium,
+    bgHover: colorSet.bgDark,
+    border: colorSet.border,
+    opacity,
   };
 };
 
@@ -63,19 +75,59 @@ const GenerationRuler: React.FC<{
   height: number;
 }> = ({ generations, totalGenerations, selectedGeneration, onSelect, height }) => {
   return (
-    <div className="relative w-20 flex-shrink-0" style={{ height }}>
-      <div className="absolute inset-0 bg-gradient-to-b from-ink-900 via-ink-700 to-ink-900 rounded-r-xl overflow-hidden">
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute top-10 left-5 w-16 h-16 bg-ink-400 rounded-full filter blur-xl"></div>
-          <div className="absolute bottom-20 left-2 w-12 h-12 bg-ink-500 rounded-full filter blur-lg"></div>
+    <div className="relative w-24 flex-shrink-0" style={{ height }}>
+      <div className="absolute inset-0 rounded-r-xl overflow-hidden">
+        <div 
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(180deg, 
+              #0a0a0a 0%, 
+              #1a1a2e 20%, 
+              #16213e 40%, 
+              #1a1a2e 60%, 
+              #0a0a0a 100%)`,
+          }}
+        />
+        
+        <div className="absolute inset-0 opacity-40">
+          <div 
+            className="absolute top-8 left-2 w-20 h-20 bg-black rounded-full filter blur-2xl"
+            style={{ opacity: 0.6 }}
+          ></div>
+          <div 
+            className="absolute top-1/3 right-0 w-16 h-16 bg-gray-800 rounded-full filter blur-xl"
+            style={{ opacity: 0.4 }}
+          ></div>
+          <div 
+            className="absolute bottom-16 left-4 w-14 h-14 bg-black rounded-full filter blur-xl"
+            style={{ opacity: 0.5 }}
+          ></div>
+          <div 
+            className="absolute bottom-1/4 right-2 w-10 h-10 bg-gray-700 rounded-full filter blur-lg"
+            style={{ opacity: 0.3 }}
+          ></div>
         </div>
         
+        <div 
+          className="absolute inset-0 opacity-10"
+          style={{
+            backgroundImage: `repeating-linear-gradient(
+              45deg,
+              transparent,
+              transparent 10px,
+              rgba(255,255,255,0.02) 10px,
+              rgba(255,255,255,0.02) 20px
+            )`,
+          }}
+        ></div>
+        
         <div className="relative h-full flex flex-col items-center py-4">
-          <div className="text-white font-serif text-sm mb-4 opacity-80">世代</div>
+          <div className="text-white font-serif text-sm mb-4 opacity-70 tracking-widest">世 代</div>
           
           <div className="flex-1 w-full flex flex-col justify-around px-2">
             {generations.map((gen) => {
               const colors = getGenerationColor(gen, totalGenerations);
+              const selectedColors = getGenerationColor(gen, totalGenerations, true);
               const isSelected = selectedGeneration === gen;
               
               return (
@@ -83,30 +135,66 @@ const GenerationRuler: React.FC<{
                   key={gen}
                   onClick={() => onSelect(gen)}
                   className={cn(
-                    "group relative flex items-center justify-center py-2 rounded-lg transition-all duration-200",
-                    isSelected ? "scale-105" : "hover:bg-white hover:bg-opacity-10"
+                    "group relative flex items-center justify-center py-3 px-2 rounded-xl transition-all duration-300",
+                    isSelected ? "scale-105 shadow-lg" : "hover:shadow-md"
                   )}
+                  style={{
+                    backgroundColor: isSelected ? selectedColors.bg : "transparent",
+                    border: isSelected ? `2px solid ${selectedColors.border}` : "1px solid transparent",
+                  }}
                 >
                   <div
                     className={cn(
-                      "absolute left-1 w-2 rounded-full transition-all",
-                      isSelected ? "h-6 bg-accent-400" : "h-3 bg-white bg-opacity-30 group-hover:bg-opacity-50"
+                      "absolute left-1 rounded-full transition-all duration-300",
+                      isSelected ? "w-1 h-8" : "w-0.5 h-4"
                     )}
+                    style={{
+                      backgroundColor: isSelected ? "#f59e0b" : colors.opacity > 0.6 ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.2)",
+                      boxShadow: isSelected ? "0 0 10px rgba(245, 158, 11, 0.6)" : "none",
+                    }}
                   />
                   
                   <div
-                    className={cn(
-                      "text-center font-serif transition-all",
-                      isSelected ? "text-accent-400 font-semibold" : "text-white opacity-80 group-hover:opacity-100"
-                    )}
+                    className="absolute left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300"
+                    style={{
+                      backgroundColor: isSelected ? "#f59e0b" : colors.bg,
+                      opacity: isSelected ? 1 : colors.opacity,
+                      boxShadow: isSelected ? "0 0 15px rgba(245, 158, 11, 0.5)" : `0 0 5px ${colors.bg}`,
+                    }}
                   >
-                    <div className="text-lg">{getGenerationName(gen)}</div>
+                    <span 
+                      className="text-xs font-bold"
+                      style={{ color: isSelected ? "#1a1a1a" : "white" }}
+                    >
+                      {gen}
+                    </span>
                   </div>
+                  
+                  <div
+                    className={cn(
+                      "ml-2 text-center font-serif transition-all duration-300",
+                      isSelected ? "text-accent-400 font-bold" : "text-white opacity-70 group-hover:opacity-100"
+                    )}
+                    style={{
+                      textShadow: isSelected ? "0 0 10px rgba(245, 158, 11, 0.5)" : "none",
+                    }}
+                  >
+                    <div className="text-sm">{getGenerationName(gen)}</div>
+                  </div>
+                  
+                  {isSelected && (
+                    <div 
+                      className="absolute right-1 w-2 h-2 bg-accent-400 rounded-full animate-pulse"
+                    ></div>
+                  )}
                 </button>
               );
             })}
           </div>
         </div>
+        
+        <div className="absolute bottom-2 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-accent-400 to-transparent opacity-50"></div>
+        <div className="absolute top-2 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-accent-400 to-transparent opacity-50"></div>
       </div>
     </div>
   );
@@ -117,43 +205,98 @@ const TreeNode: React.FC<{
   position: NodePosition;
   totalGenerations: number;
   isSelected: boolean;
+  isInSelectedGeneration: boolean;
   onClick: (member: FamilyMember) => void;
   scale: number;
-}> = ({ member, position, totalGenerations, isSelected, onClick, scale }) => {
+}> = ({ member, position, totalGenerations, isSelected, isInSelectedGeneration, onClick, scale }) => {
   const colors = getGenerationColor(member.generation, totalGenerations);
+  const selectedColors = getGenerationColor(member.generation, totalGenerations, true);
   
   return (
     <g
       transform={`translate(${position.x - NODE_WIDTH / 2}, ${position.y - NODE_HEIGHT / 2})`}
       onClick={() => onClick(member)}
       className="cursor-pointer"
+      style={{
+        opacity: isInSelectedGeneration ? 1 : 0.6,
+        transition: "opacity 0.3s ease",
+      }}
     >
+      <defs>
+        <filter id={`shadow-${member.id}`}>
+          <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor={colors.bg} floodOpacity="0.4" />
+        </filter>
+        
+        <linearGradient id={`gradient-${member.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor={colors.bg} />
+          <stop offset="50%" stopColor={colors.bgHover} />
+          <stop offset="100%" stopColor={colors.bg} />
+        </linearGradient>
+        
+        <linearGradient id={`selected-gradient-${member.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.1" />
+          <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.1" />
+        </linearGradient>
+      </defs>
+      
+      {isSelected && (
+        <rect
+          x="-4"
+          y="-4"
+          width={NODE_WIDTH + 8}
+          height={NODE_HEIGHT + 8}
+          rx="16"
+          fill={`url(#selected-gradient-${member.id})`}
+          stroke="#f59e0b"
+          strokeWidth="3"
+        />
+      )}
+      
       <rect
         x="0"
         y="0"
         width={NODE_WIDTH}
         height={NODE_HEIGHT}
         rx="12"
-        fill={colors.bg}
+        fill={`url(#gradient-${member.id})`}
         stroke={isSelected ? "#f59e0b" : colors.border}
         strokeWidth={isSelected ? 3 : 2}
-        className="transition-all duration-200 hover:fill-opacity-90"
+        filter={`url(#shadow-${member.id})`}
+        opacity={colors.opacity}
       />
       
       <g transform={`translate(12, ${NODE_HEIGHT / 2})`}>
+        <defs>
+          <radialGradient id={`avatar-gradient-${member.id}`}>
+            <stop offset="0%" stopColor={member.gender === "male" ? "#60a5fa" : "#f472b6"} />
+            <stop offset="100%" stopColor={member.gender === "male" ? "#2563eb" : "#db2777"} />
+          </radialGradient>
+        </defs>
+        
         <circle
           cx="0"
           cy="0"
-          r="20"
-          fill={member.gender === "male" ? "#3b82f6" : "#ec4899"}
-          opacity="0.2"
+          r="22"
+          fill={`url(#avatar-gradient-${member.id})`}
+          opacity="0.15"
         />
         <circle
           cx="0"
           cy="0"
-          r="16"
-          fill={member.gender === "male" ? "#3b82f6" : "#ec4899"}
+          r="18"
+          fill={`url(#avatar-gradient-${member.id})`}
         />
+        
+        <circle
+          cx="0"
+          cy="0"
+          r="18"
+          fill="none"
+          stroke="rgba(255,255,255,0.3)"
+          strokeWidth="1"
+        />
+        
         <text
           x="0"
           y="5"
@@ -171,7 +314,7 @@ const TreeNode: React.FC<{
         <text
           x="0"
           y="0"
-          fill="#1e293b"
+          fill={isInSelectedGeneration ? "#0f172a" : "#334155"}
           fontSize="14"
           fontWeight="bold"
           fontFamily="serif"
@@ -189,12 +332,25 @@ const TreeNode: React.FC<{
         </text>
         
         {!member.isAlive && (
-          <circle
-            cx="70"
-            cy="-5"
-            r="4"
-            fill="#64748b"
-          />
+          <g>
+            <circle
+              cx="70"
+              cy="-5"
+              r="5"
+              fill="#1e293b"
+              opacity="0.8"
+            />
+            <text
+              x="70"
+              y="-1"
+              textAnchor="middle"
+              fill="white"
+              fontSize="8"
+              fontWeight="bold"
+            >
+              †
+            </text>
+          </g>
         )}
       </g>
       
@@ -415,7 +571,6 @@ const FamilyTree: React.FC = () => {
   }, [calculateLayout]);
 
   const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
     const delta = e.deltaY > 0 ? 0.9 : 1.1;
     setScale((prev) => Math.max(0.3, Math.min(2, prev * delta)));
   };
@@ -628,6 +783,7 @@ const FamilyTree: React.FC = () => {
                       position={position}
                       totalGenerations={totalGenerations}
                       isSelected={isSelected}
+                      isInSelectedGeneration={isInSelectedGeneration}
                       onClick={handleNodeClick}
                       scale={scale}
                     />
