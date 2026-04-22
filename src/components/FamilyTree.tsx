@@ -206,16 +206,21 @@ const TreeNode: React.FC<{
   totalGenerations: number;
   isSelected: boolean;
   isInSelectedGeneration: boolean;
-  onClick: (member: FamilyMember) => void;
+  onMouseDown: (memberId: string, e: React.MouseEvent) => void;
   scale: number;
-}> = ({ member, position, totalGenerations, isSelected, isInSelectedGeneration, onClick, scale }) => {
+}> = ({ member, position, totalGenerations, isSelected, isInSelectedGeneration, onMouseDown, scale }) => {
   const colors = getGenerationColor(member.generation, totalGenerations);
   const selectedColors = getGenerationColor(member.generation, totalGenerations, true);
+  
+  const handleNodeMouseDown = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onMouseDown(member.id, e);
+  };
   
   return (
     <g
       transform={`translate(${position.x - NODE_WIDTH / 2}, ${position.y - NODE_HEIGHT / 2})`}
-      onClick={() => onClick(member)}
+      onMouseDown={handleNodeMouseDown}
       className="cursor-pointer"
       style={{
         opacity: isInSelectedGeneration ? 1 : 0.6,
@@ -510,6 +515,8 @@ const FamilyTree: React.FC = () => {
   const [selectedGeneration, setSelectedGeneration] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [mouseDownPos, setMouseDownPos] = useState({ x: 0, y: 0 });
+  const [clickedNodeId, setClickedNodeId] = useState<string | null>(null);
   
   const generations = getGenerations();
   const totalGenerations = generations.length;
@@ -576,10 +583,9 @@ const FamilyTree: React.FC = () => {
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if ((e.target as SVGElement).tagName === "svg" || (e.target as SVGElement).tagName === "g") {
-      setIsDragging(true);
-      setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
-    }
+    setMouseDownPos({ x: e.clientX, y: e.clientY });
+    setIsDragging(true);
+    setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
@@ -591,8 +597,33 @@ const FamilyTree: React.FC = () => {
     }
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = (e: React.MouseEvent) => {
+    const moveDistance = Math.sqrt(
+      Math.pow(e.clientX - mouseDownPos.x, 2) + 
+      Math.pow(e.clientY - mouseDownPos.y, 2)
+    );
+
+    if (moveDistance < 5 && clickedNodeId) {
+      const member = members.find((m) => m.id === clickedNodeId);
+      if (member) {
+        if (selectedMember?.id === member.id) {
+          setSelectedMember(null);
+        } else {
+          setSelectedMember(member);
+        }
+      }
+    }
+
     setIsDragging(false);
+    setClickedNodeId(null);
+  };
+
+  const handleNodeMouseDown = (memberId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setClickedNodeId(memberId);
+    setMouseDownPos({ x: e.clientX, y: e.clientY });
+    setIsDragging(true);
+    setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
   };
 
   const handleGenerationSelect = (gen: number) => {
@@ -605,14 +636,6 @@ const FamilyTree: React.FC = () => {
       if (genMembers.length > 0) {
         setSelectedMember(genMembers[0]);
       }
-    }
-  };
-
-  const handleNodeClick = (member: FamilyMember) => {
-    if (selectedMember?.id === member.id) {
-      setSelectedMember(null);
-    } else {
-      setSelectedMember(member);
     }
   };
 
@@ -784,7 +807,7 @@ const FamilyTree: React.FC = () => {
                       totalGenerations={totalGenerations}
                       isSelected={isSelected}
                       isInSelectedGeneration={isInSelectedGeneration}
-                      onClick={handleNodeClick}
+                      onMouseDown={handleNodeMouseDown}
                       scale={scale}
                     />
                   </g>

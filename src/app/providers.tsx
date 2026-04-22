@@ -2,8 +2,10 @@
 
 import { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { FamilyMember, FilterParams } from "@/types";
-import { initialMembersWithCorrectIds } from "@/data/mockData";
+import { initialMembers } from "@/data/mockData";
 import { v4 as uuidv4 } from "uuid";
+
+const DATA_VERSION = "1.0.0";
 
 interface FamilyContextType {
   members: FamilyMember[];
@@ -18,16 +20,38 @@ interface FamilyContextType {
 
 const FamilyContext = createContext<FamilyContextType | undefined>(undefined);
 
+const isValidData = (members: FamilyMember[]): boolean => {
+  const initialIds = initialMembers.map((m) => m.id);
+  const savedIds = members.map((m) => m.id);
+  
+  const hasInitialIds = initialIds.every((id) => savedIds.includes(id));
+  return hasInitialIds;
+};
+
 export function Providers({ children }: { children: ReactNode }) {
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
+    const savedVersion = localStorage.getItem("familyMembersVersion");
     const saved = localStorage.getItem("familyMembers");
-    if (saved) {
-      setMembers(JSON.parse(saved));
+    
+    if (saved && savedVersion === DATA_VERSION) {
+      try {
+        const parsedMembers = JSON.parse(saved);
+        if (isValidData(parsedMembers)) {
+          setMembers(parsedMembers);
+        } else {
+          setMembers(initialMembers);
+          localStorage.setItem("familyMembersVersion", DATA_VERSION);
+        }
+      } catch {
+        setMembers(initialMembers);
+        localStorage.setItem("familyMembersVersion", DATA_VERSION);
+      }
     } else {
-      setMembers(initialMembersWithCorrectIds);
+      setMembers(initialMembers);
+      localStorage.setItem("familyMembersVersion", DATA_VERSION);
     }
     setIsInitialized(true);
   }, []);

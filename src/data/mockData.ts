@@ -1,9 +1,8 @@
 import { FamilyMember } from "@/types";
-import { v4 as uuidv4 } from "uuid";
 
 export const initialMembers: FamilyMember[] = [
   {
-    id: uuidv4(),
+    id: "initial-p1",
     name: "张明祖",
     gender: "male",
     birthDate: "1920-03-15",
@@ -17,7 +16,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p2",
     name: "李秀英",
     gender: "female",
     birthDate: "1925-07-22",
@@ -31,7 +30,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p3",
     name: "张建国",
     gender: "male",
     birthDate: "1950-10-01",
@@ -46,7 +45,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p4",
     name: "王芳",
     gender: "female",
     birthDate: "1955-04-18",
@@ -59,7 +58,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p5",
     name: "张建华",
     gender: "male",
     birthDate: "1958-06-25",
@@ -74,7 +73,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p6",
     name: "刘敏",
     gender: "female",
     birthDate: "1960-09-12",
@@ -87,7 +86,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p7",
     name: "张伟",
     gender: "male",
     birthDate: "1980-05-20",
@@ -102,7 +101,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p8",
     name: "张婷",
     gender: "female",
     birthDate: "1985-12-08",
@@ -117,7 +116,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p9",
     name: "张强",
     gender: "male",
     birthDate: "1988-03-14",
@@ -132,7 +131,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p10",
     name: "陈思",
     gender: "female",
     birthDate: "1992-08-25",
@@ -145,7 +144,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p11",
     name: "张子轩",
     gender: "male",
     birthDate: "2010-06-15",
@@ -158,7 +157,7 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: uuidv4(),
+    id: "initial-p12",
     name: "张子涵",
     gender: "female",
     birthDate: "2015-11-20",
@@ -171,12 +170,3 @@ export const initialMembers: FamilyMember[] = [
     updatedAt: new Date().toISOString(),
   },
 ];
-
-export const initialMembersWithCorrectIds = ((): FamilyMember[] => {
-  const members = initialMembers.map((m, index) => ({
-    ...m,
-    id: `initial-p${index + 1}`,
-  }));
-  
-  return members;
-})();
